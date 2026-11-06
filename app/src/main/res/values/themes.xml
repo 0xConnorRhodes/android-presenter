@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The framework Theme.Material family has no DayNight variant, so the
+         light/dark launch window is split across the values / values-night
+         qualifiers. The real UI is Compose, which keys off isSystemInDarkTheme
+         (see PresenterTheme), so this only affects the cold-start window + bars. -->
+    <style name="Theme.Presenter" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
