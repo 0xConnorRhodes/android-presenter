@@ -17,9 +17,9 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        // Telemetry + crash capture first, so even an early crash is logged.
+        // Local diagnostics (off by default) + crash capture first, so even
+        // an early crash leaves a local record when diagnostics are on.
         Telemetry.init(this)
-        Telemetry.flushPendingCrash()
         Telemetry.event("app_open")
         installCrashHandler()
 
@@ -32,10 +32,9 @@ class App : Application() {
         discovery = DiscoveryApi(settings.apiBase, settings.controllerToken)
     }
 
-    /** Capture every uncaught exception, ship the stack trace to the telemetry
-     *  DB, then defer to the platform's default handler (terminates process).
-     *  The report is persisted locally first so it survives even if the network
-     *  call fails mid-crash. */
+    /** Capture every uncaught exception to the local crash record (when
+     *  diagnostics are on), then defer to the platform's default handler
+     *  (terminates the process). */
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

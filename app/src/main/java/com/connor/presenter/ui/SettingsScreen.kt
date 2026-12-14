@@ -1,6 +1,7 @@
 package com.connor.presenter.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -21,9 +23,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import com.connor.presenter.App
+import com.connor.presenter.telemetry.Telemetry
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +37,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     var apiBase by remember { mutableStateOf(app.settings.apiBaseState.value) }
     var presentBase by remember { mutableStateOf(app.settings.presentBaseState.value) }
     var token by remember { mutableStateOf(app.settings.controllerTokenState.value) }
+    var logging by remember {
+        mutableStateOf(Telemetry.isLoggingEnabled())
+    }
 
     fun commit() {
         app.settings.setApiBase(apiBase.trim())
@@ -98,6 +106,30 @@ fun SettingsScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )
+            Spacer(Modifier.height(24.dp))
+            Text("Diagnostics", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Local diagnostics log")
+                    Text(
+                        "Off by default. When on, events and crash records are " +
+                            "written to files in the app's private storage. " +
+                            "Nothing ever leaves the device.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    )
+                }
+                Switch(
+                    checked = logging,
+                    onCheckedChange = { on ->
+                        logging = on
+                        Telemetry.setLoggingEnabled(on)
+                        app.getSharedPreferences(Telemetry.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+                            .edit { putBoolean(Telemetry.KEY_LOGGING_ENABLED, on) }
+                    },
+                )
+            }
         }
     }
 }
