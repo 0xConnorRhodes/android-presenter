@@ -1,0 +1,6 @@
+# Changelog
+
+* Package the app as a standalone repository: the reveal.js presenter
+  remote with in-app server settings (nothing baked into the build),
+  device-local diagnostics behind an off-by-default toggle, a pinned
+  build shell, and the machine-local signing config.
