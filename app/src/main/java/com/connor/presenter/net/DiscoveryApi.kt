@@ -39,7 +39,7 @@ class DiscoveryApi(
                 val o = JSONObject(resp.body?.string().orEmpty())
                 ActiveDeck(
                     slug = o.optString("slug").takeIf { it.isNotEmpty() && it != "null" },
-                    title = o.optString("title").takeIf { it.isNotEmpty() && it != "null" },
+                    title = normalizeTitle(o.optString("title")),
                     hasDisplay = o.optBoolean("hasDisplay", false),
                 )
             }
@@ -65,7 +65,7 @@ class DiscoveryApi(
                         add(
                             DeckInfo(
                                 slug = o.optString("slug"),
-                                title = o.optString("title"),
+                                title = normalizeTitle(o.optString("title")) ?: "",
                                 active = o.optBoolean("active", false),
                             )
                         )
@@ -73,5 +73,20 @@ class DiscoveryApi(
                 }
             }
         }.getOrDefault(emptyList())
+    }
+
+    /** The publish flow stores the deck title as a JSON array of strings
+     *  (the org headings); unwrap it for display so the app bar shows
+     *  "Title" instead of the raw ["Title"] payload. */
+    private fun normalizeTitle(raw: String?): String? {
+        val s = raw?.takeIf { it.isNotEmpty() && it != "null" } ?: return null
+        if (!s.startsWith("[")) return s
+        return runCatching {
+            val arr = JSONArray(s)
+            (0 until arr.length())
+                .mapNotNull { i -> (arr.opt(i) as? String)?.takeIf { it.isNotBlank() } }
+                .joinToString(" / ")
+                .ifEmpty { null }
+        }.getOrNull() ?: s
     }
 }
