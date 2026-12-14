@@ -102,24 +102,38 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
                 modifier = Modifier.padding(padding),
             )
         } else {
-            EmptyState(checking = checking, modifier = Modifier.padding(padding))
+            EmptyState(
+                checking = checking,
+                configured = app.settings.configured,
+                modifier = Modifier.padding(padding),
+            )
         }
     }
 }
 
 @Composable
-private fun EmptyState(checking: Boolean, modifier: Modifier = Modifier) {
+private fun EmptyState(
+    checking: Boolean,
+    configured: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Default.CastConnected, contentDescription = null)
             Text(
-                if (checking) "Looking for an active presentation…"
-                else "No presentation is open.",
+                when {
+                    !configured -> "Server not configured."
+                    checking -> "Looking for an active presentation…"
+                    else -> "No presentation is open."
+                },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
             )
             Text(
-                "Open a deck at present.example.com and it'll appear here.",
+                if (configured) "Open a deck on your presentation server and " +
+                    "it'll appear here."
+                else "Enter the server bases and the controller token in " +
+                    "Settings; open a deck on the server and it'll appear here.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )

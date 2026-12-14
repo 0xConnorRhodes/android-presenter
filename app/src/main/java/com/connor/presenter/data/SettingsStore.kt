@@ -3,35 +3,37 @@ package com.connor.presenter.data
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import com.connor.presenter.BuildConfig
 
 /**
- * App settings. The controller token + base URLs default to values baked into
- * BuildConfig (matching the server's config.toml) and are overridable in the
- * in-app Settings screen.
+ * App settings: the server base URLs and the controller token, entered
+ * once in the Settings screen and persisted in app-private storage so
+ * they survive app updates. Nothing is baked into the build; the fields
+ * start empty and the home screen explains what to enter until they are
+ * set.
  *
- * The app no longer holds any per-deck key: it authenticates to the /ws hub
- * with the controller token and drives whichever deck /present/active reports
- * as live. (Deck keys still gate viewer access via shared links; the phone
- * doesn't need them.)
+ * The app holds no per-deck key: it authenticates to the /ws hub with
+ * the controller token and drives whichever deck /present/active reports
+ * as live. (Deck keys still gate viewer access via shared links; the
+ * phone doesn't need them.)
  */
 class SettingsStore(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    val apiBaseState =
-        mutableStateOf(prefs.getString(KEY_API_BASE, null) ?: BuildConfig.API_BASE)
+    val apiBaseState = mutableStateOf(prefs.getString(KEY_API_BASE, null) ?: "")
     val presentBaseState =
-        mutableStateOf(prefs.getString(KEY_PRESENT_BASE, null) ?: BuildConfig.PRESENT_BASE)
+        mutableStateOf(prefs.getString(KEY_PRESENT_BASE, null) ?: "")
     val controllerTokenState =
-        mutableStateOf(
-            prefs.getString(KEY_CONTROLLER_TOKEN, null)
-                ?: BuildConfig.PRESENT_CONTROLLER_TOKEN
-        )
+        mutableStateOf(prefs.getString(KEY_CONTROLLER_TOKEN, null) ?: "")
 
     val apiBase: String get() = apiBaseState.value.trimEnd('/')
     val presentBase: String get() = presentBaseState.value.trimEnd('/')
     val controllerToken: String get() = controllerTokenState.value
+
+    /** True when every field needed to find and drive a deck is set. */
+    val configured: Boolean
+        get() = apiBase.isNotEmpty() && presentBase.isNotEmpty() &&
+            controllerToken.isNotEmpty()
 
     fun setApiBase(v: String) {
         prefs.edit { putString(KEY_API_BASE, v) }

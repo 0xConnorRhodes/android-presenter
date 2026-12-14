@@ -11,7 +11,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
- * Reads the present.* discovery endpoints on api.example.com
+ * Reads the presentation discovery endpoints on the API base
  * (GET /present/active, GET /present/decks). Authenticated with the
  * low-privilege controller token (x-present-token); no deck keys are ever
  * returned by these endpoints. Used to identify which deck is live so the
@@ -28,6 +28,7 @@ class DiscoveryApi(
 
     suspend fun active(): ActiveDeck? = withContext(Dispatchers.IO) {
         runCatching {
+            if (apiBase.isEmpty()) return@withContext null
             val req = Request.Builder()
                 .url("$apiBase/present/active")
                 .header("x-present-token", controllerToken)
@@ -47,6 +48,7 @@ class DiscoveryApi(
 
     suspend fun decks(): List<DeckInfo> = withContext(Dispatchers.IO) {
         runCatching {
+            if (apiBase.isEmpty()) return@runCatching emptyList<DeckInfo>()
             val req = Request.Builder()
                 .url("$apiBase/present/decks")
                 .header("x-present-token", controllerToken)

@@ -6,20 +6,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Version is read from version.properties (gitignored, bumped by
-// scripts/bin/android-release) so release bumps don't dirty the tracked
-// build.gradle.kts. See configs/agents/skills/android-build-files.
+// Version is read from version.properties (gitignored, bumped by the
+// release script) so release bumps don't dirty the tracked
+// build.gradle.kts.
 val versionProps = Properties().apply {
     val f = rootProject.file("version.properties")
     if (f.isFile) f.inputStream().use { load(it) }
 }
-
-
-apply(from = rootProject.file("../removed-secrets.gradle"))
-
-fun exampleSecret(property: String, extract: String): String =
-    (extra["exampleSecretLiteral"] as groovy.lang.Closure<*>).call(property, extract) as String
-
 
 android {
     namespace = "com.connor.presenter"
@@ -34,46 +27,13 @@ android {
         versionName = versionProps.getProperty("versionName") ?: "1.0"
         vectorDrawables { useSupportLibrary = true }
 
-        // Defaults baked into the APK; overridable in the app's Settings screen.
-        // The controller token authorises the low-privilege /present/active and
-        // /present/decks discovery endpoints on api.example.com (no deck
-        // keys are ever returned). secrets example/token, baked in at
-        // build time. The value matches the token the API service injects.
-        buildConfigField(
-            "String",
-            "API_BASE",
-            "\"https://api.example.com\""
-        )
-        buildConfigField(
-            "String",
-            "PRESENT_BASE",
-            "\"https://present.example.com\""
-        )
-        buildConfigField(
-            "String",
-            "PRESENT_CONTROLLER_TOKEN",
-            exampleSecret("exampleToken", """["example"]["token"]""")
-        )
-        // CouchDB creds for telemetry (telemetry_example DB),
-        // reused from example_app - same db.example.com admin user.
-        buildConfigField(
-            "String",
-            "EXAMPLE_DB_URL",
-            "\"https://db.example.com\""
-        )
-        buildConfigField(
-            "String",
-            "EXAMPLE_DB_USER",
-            "\"example_user\""
-        )
-        buildConfigField(
-            "String",
-            "EXAMPLE_DB_PASSWORD",
-            exampleSecret("exampleDbPassword", """["example"]["password"]""")
-        )
-        // Content hash of the app source, passed by scripts/android-release as
-        // -Papp.sourceHash. Baked into the APK so the release script can verify
-        // the built APK matches the source it was invoked against.
+        // Nothing personal is baked into the build. The server base URLs
+        // and the controller token are entered in the app's Settings
+        // screen and stored on device (see SettingsStore).
+
+        // Content hash of the app source, passed by the release script as
+        // -Papp.sourceHash. Baked into the APK so the release script can
+        // verify the built APK matches the source it was invoked against.
         buildConfigField(
             "String",
             "SOURCE_HASH",

@@ -16,15 +16,14 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Drives the active presentation over the realtime WebSocket hub on
- * present.example.com (/ws).
+ * Drives the active presentation over the deck host's realtime WebSocket
+ * hub (/ws).
  *
  * The phone is a *controller*: it authenticates with the controller token
  * (no per-deck key), receives `{type:"state", h,v,f,total,notes,...}` for
  * every slide change so it can show the speaker notes, and sends
  * `{type:"command", cmd:"next"|...}` to advance the deck rendered in the
- * browser (the display). The server relays between the two roles per slug
- * (see the server hub module `_Hub`).
+ * browser (the display). The server relays between the two roles per slug.
  *
  * Reconnects automatically with a small backoff. Emits telemetry events
  * (ws_connect/open/state/fail/close, command) for remote debugging.

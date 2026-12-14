@@ -74,7 +74,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             OutlinedTextField(
                 value = presentBase,
                 onValueChange = { presentBase = it },
-                label = { Text("present.example.com base") },
+                label = { Text("Deck + WebSocket base") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -88,9 +88,13 @@ fun SettingsScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                "The controller token authorises the discovery endpoints only. " +
-                    "Each deck is gated by its own 4-char key, which you paste or " +
-                    "share into the Connect screen.",
+                "Point both bases at a server running the presentation hub " +
+                    "(the deck host serves the browser display and relays " +
+                    "the /ws control channel; the API host answers " +
+                    "GET /present/active). The controller token authorises " +
+                    "discovery and control of the active deck; each deck's " +
+                    "viewer links are gated separately by their own keys, " +
+                    "which the phone never needs.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )
