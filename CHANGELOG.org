@@ -1,6 +1,6 @@
 # Changelog
 
-* Settings import and Test connection for the server settings
+* Settings import and Test connection for the server settings (v21)
 
 First setup no longer means typing the server details by hand. The
 settings page gains an Import settings section at the top: pick a
