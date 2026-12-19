@@ -1,5 +1,26 @@
 # Changelog
 
+* Settings import and Test connection for the server settings
+
+First setup no longer means typing the server details by hand. The
+settings page gains an Import settings section at the top: pick a
+settings bundle file from the synced folder (or open one straight
+from the folder browser, which routes into the app as a VIEW intent
+and lands on Settings), see which fields it fills, approve once, and
+every value lands through the same store the settings page saves
+with. The servers are then probed and the raw outcomes shown
+verbatim - the same requests the new Test connection button makes
+(the deck list read with the controller token, and a reachability
+check on the deck base).
+
+Values are never displayed anywhere in the flow: the summary names
+fields, the results name sections. A bundle addressed to another app
+is refused by name before any approval is offered, a malformed file
+shows the raw parse error, and fields the app does not know are
+reported as unused rather than silently dropped. The bundle format is
+generic across apps: JSON with the app id, a format version, and
+simple scalar fields keyed by stable names.
+
 * Package the app as a standalone repository: the reveal.js presenter (v20)
   remote with in-app server settings (nothing baked into the build),
   device-local diagnostics behind an off-by-default toggle, a pinned

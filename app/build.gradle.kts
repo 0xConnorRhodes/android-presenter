@@ -51,6 +51,12 @@ fun machineConfigPath(key: String): File {
 val debugKeystore = machineConfigPath("presenter.debugKeystore")
 
 android {
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+            isIncludeAndroidResources = true
+        }
+    }
     namespace = "com.connor.presenter"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
@@ -121,4 +127,13 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
+}
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    // Real org.json for JVM tests (the android.jar stub returns nulls).
+    testImplementation("org.json:json:20240303")
 }

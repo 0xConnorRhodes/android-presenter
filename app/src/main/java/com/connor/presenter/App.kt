@@ -8,6 +8,12 @@ import com.connor.presenter.net.PresenterClient
 import com.connor.presenter.telemetry.Telemetry
 
 class App : Application() {
+
+    /** A settings bundle opened from outside (the synced settings
+     *  folder): MainActivity captures the VIEW intent here, the root
+     *  lands on Settings, and the import section takes the file with
+     *  one approval tap, then this clears. */
+    val pendingImportUri = androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null)
     lateinit var settings: SettingsStore
         private set
     lateinit var discovery: DiscoveryApi

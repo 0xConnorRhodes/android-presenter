@@ -23,6 +23,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // A settings bundle opened from the synced settings folder (a
+        // VIEW intent for a JSON file): park it for the root, which
+        // lands on Settings for the one approval tap.
+        val app = applicationContext as App
+        if (intent?.action == android.content.Intent.ACTION_VIEW &&
+            intent.type == "application/json"
+        ) {
+            intent.data?.let { app.pendingImportUri.value = it }
+        }
         setContent {
             PresenterTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -39,6 +48,17 @@ private fun AppRoot() {
     val backStack = remember { mutableStateListOf<Screen>(Screen.Home) }
     val current = backStack.last()
 
+    // A settings bundle opened from outside lands on Settings for the
+    // one approval tap; the import section takes the file and clears
+    // the hand-off.
+    val pendingImport = app.pendingImportUri.value?.toString()
+    LaunchedEffect(pendingImport) {
+        if (pendingImport != null) {
+            backStack.add(Screen.Settings)
+            app.pendingImportUri.value = null
+        }
+    }
+
     BackHandler(enabled = backStack.size > 1) {
         backStack.removeAt(backStack.lastIndex)
     }
@@ -48,6 +68,7 @@ private fun AppRoot() {
             onOpenSettings = { backStack.add(Screen.Settings) },
         )
         is Screen.Settings -> SettingsScreen(
+            pendingImportUri = pendingImport,
             onBack = {
                 app.refreshDiscovery()
                 backStack.removeAt(backStack.lastIndex)

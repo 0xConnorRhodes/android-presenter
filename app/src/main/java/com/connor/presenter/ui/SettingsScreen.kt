@@ -17,22 +17,27 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.connor.presenter.App
+import com.connor.presenter.data.ConnectionTest
 import com.connor.presenter.telemetry.Telemetry
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, pendingImportUri: String? = null) {
     val app = App.get()
     var apiBase by remember { mutableStateOf(app.settings.apiBaseState.value) }
     var presentBase by remember { mutableStateOf(app.settings.presentBaseState.value) }
@@ -69,6 +74,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                 .padding(padding)
                 .padding(16.dp)
         ) {
+            ImportSection(pendingUri = pendingImportUri)
+
+            Spacer(Modifier.height(16.dp))
             Text("Servers", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
@@ -107,6 +115,33 @@ fun SettingsScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )
             Spacer(Modifier.height(24.dp))
+            // Test connection: the values as typed (a just-typed token
+            // that has not saved yet still counts), raw result shown.
+            var testResult by remember { mutableStateOf<String?>(null) }
+            var testing by remember { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
+            TextButton(onClick = {
+                if (testing) return@TextButton
+                testing = true
+                testResult = null
+                scope.launch {
+                    testResult = ConnectionTest.discovery(
+                        apiBase.trimEnd('/'),
+                        token.ifEmpty { app.settings.controllerToken },
+                    )
+                    testing = false
+                }
+            }) { Text(if (testing) "Testing..." else "Test connection") }
+            testResult?.let {
+                Text(
+                    it.replace("\n", " | "),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = if (it.startsWith("OK")) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error,
+                )
+            }
+
             Text("Diagnostics", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
